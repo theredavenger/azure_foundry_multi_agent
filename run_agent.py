@@ -4,7 +4,12 @@
 import os
 from azure.identity import DefaultAzureCredential
 from azure.ai.projects import AIProjectClient
-from azure.ai.projects.models import ResponseStreamEventType
+
+
+RESPONSE_OUTPUT_TEXT_DONE = "response.output_text.done"
+RESPONSE_OUTPUT_ITEM_ADDED = "response.output_item.added"
+RESPONSE_OUTPUT_ITEM_DONE = "response.output_item.done"
+RESPONSE_OUTPUT_TEXT_DELTA = "response.output_text.delta"
 
 
 endpoint = "https://arunagunatilake-1490-resource.services.ai.azure.com/api/projects/arunagunatilake-1490"
@@ -35,15 +40,15 @@ with project_client:
     )
 
     for event in stream:
-        if event.type == ResponseStreamEventType.RESPONSE_OUTPUT_TEXT_DONE:
+        if event.type == RESPONSE_OUTPUT_TEXT_DONE:
             print("\t", event.text)
-        elif event.type == ResponseStreamEventType.RESPONSE_OUTPUT_ITEM_ADDED and event.item.type == "workflow_action":
+        elif event.type == RESPONSE_OUTPUT_ITEM_ADDED and event.item.type == "workflow_action":
             print(f"********************************\nActor - '{event.item.action_id}' :")
-        elif event.type == ResponseStreamEventType.RESPONSE_OUTPUT_ITEM_ADDED and event.item.type == "workflow_action":
+        elif event.type == RESPONSE_OUTPUT_ITEM_ADDED and event.item.type == "workflow_action":
             print(f"Workflow Item '{event.item.action_id}' is '{event.item.status}' - (previous item was : '{event.item.previous_action_id}')")
-        elif event.type == ResponseStreamEventType.RESPONSE_OUTPUT_ITEM_DONE and event.item.type == "workflow_action":
+        elif event.type == RESPONSE_OUTPUT_ITEM_DONE and event.item.type == "workflow_action":
             print(f"Workflow Item '{event.item.action_id}' is '{event.item.status}' - (previous item was: '{event.item.previous_action_id}')")
-        elif event.type == ResponseStreamEventType.RESPONSE_OUTPUT_TEXT_DELTA:
+        elif event.type == RESPONSE_OUTPUT_TEXT_DELTA:
             print(event.delta)
         else:
             print(f"Unknown event: {event}")
